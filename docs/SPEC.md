@@ -31,7 +31,7 @@ Check the current official docs of a library or API before using it. Do not rely
 6. SEO: metadata per page, sitemap, robots, clean URLs, Open Graph, `Article` JSON-LD on guides. Private pages are `noindex`.
 7. Demo mode: works without internet and without Copernicus credentials.
 
-Interface language: Romanian, with correct diacritics (ș, ț). Code, comments and commits: English.
+Language: English only, for the interface, page addresses, code, comments and commits.
 
 **Out of scope:** payments, email, PDF export, alerts, scheduled jobs, several languages, Docker, deployment, machine learning, NDMI.
 

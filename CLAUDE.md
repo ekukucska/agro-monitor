@@ -13,20 +13,25 @@ A web app for monitoring crop health and planning irrigation. The user draws a f
 - Leaflet + Leaflet-Geoman, Turf.js, Recharts
 - Copernicus Data Space / Sentinel Hub (NDVI), Open-Meteo (weather)
 
-## Commands (planned: the project is not set up yet)
+## Commands
 
 - `npm run dev`: start the development server
-- `npm run build`: production build
-- `npm start`: run the production build
+- `npm run build`: production build (also checks types)
+- `npm start`: run the production build (run `npm run build` first)
 - `npm run lint`: lint the code
-- `npm test`: run the irrigation module tests
-- `npm run seed`: create the demo users and fields
+
+Not available yet:
+
+- `npm test`: run the irrigation module tests (Phase 3)
+- `npm run seed`: create the demo users and fields (Phase 4)
 
 ## Working rules
 
 - Never run git commands that change anything (add, commit, switch, push, merge). The user does all git work. This overrides the spec where it says to commit.
 - At the end of each task, suggest a commit message.
+- Branch names use `feature/short-name`, `fix/short-name` or `chore/short-name`.
 - Work on one phase at a time. Show a plan before writing code, and stop when the phase is done.
+- The interface language is English only, including page addresses.
 - Build only what is in the spec. Ask before adding a feature or library.
 - Prefer simple, readable code, and explain briefly what was built and why.
 - Check the current official docs before using a library or API.
