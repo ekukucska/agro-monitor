@@ -2,6 +2,7 @@ import { area } from "@turf/area";
 import { kinks } from "@turf/kinks";
 import type { Polygon } from "geojson";
 import { crops, soils, type Crop, type Soil } from "@/lib/crops";
+import { parseDate } from "@/lib/dates";
 import { parseCoordinates } from "@/lib/geometry";
 
 const MIN_HA = 0.5;
@@ -75,15 +76,6 @@ export function validateFieldInput(
       areaHa: Number(areaHa.toFixed(2)),
     },
   };
-}
-
-// Accepts only real dates written as YYYY-MM-DD, so 2026-02-30 is refused.
-function parseDate(text: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return null;
-  const date = new Date(`${text}T00:00:00Z`);
-  const isReal =
-    !Number.isNaN(date.getTime()) && date.toISOString().startsWith(text);
-  return isReal ? date : null;
 }
 
 function oneYearFromNow() {
