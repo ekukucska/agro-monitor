@@ -10,7 +10,11 @@
   },
   "dependencies": {
     "@better-auth/mongo-adapter": "^1.7.32",
+    "@geoman-io/leaflet-geoman-free": "^2.20.10",
+    "@turf/area": "^7.5.1",
+    "@turf/kinks": "^7.5.1",
     "better-auth": "^1.7.32",
+    "leaflet": "^1.9.4",
     "mongodb": "~7.10",
     "mongoose": "^9.14.1",
     "next": "16.5.3",
@@ -19,6 +23,8 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
+    "@types/geojson": "^7946.0.16",
+    "@types/leaflet": "^1.9.23",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
