@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { validateFieldInput, type FieldErrors } from "@/lib/field-input";
-import { todayInRomania } from "@/lib/dates";
+import { getToday } from "@/lib/dates";
 import { createField, deleteField, getField, updateField } from "@/lib/fields";
 import {
   validateIrrigationInput,
@@ -60,7 +60,7 @@ export async function addIrrigationAction(
   const result = validateIrrigationInput(
     formData,
     field.plantingDate,
-    todayInRomania(),
+    getToday(field),
   );
   if (result.errors) return result.errors;
 

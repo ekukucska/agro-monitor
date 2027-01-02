@@ -101,7 +101,7 @@ export default function FieldForm({ action, field }: Props) {
       </label>
       <p className="text-sm text-gray-600">
         The area is calculated when you save. A field must have between 0.5 and
-        200 ha.
+        200 hectares (ha).
       </p>
 
       <button

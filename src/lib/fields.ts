@@ -6,6 +6,7 @@ import { toText } from "@/lib/dates";
 import type { FieldInput } from "@/lib/field-input";
 import Field, { type FieldDocument } from "@/models/Field";
 import Irrigation from "@/models/Irrigation";
+import SatelliteReading from "@/models/SatelliteReading";
 import WeatherDaily from "@/models/WeatherDaily";
 
 // Ids come from the browser, so make sure they are plain id strings and not,
@@ -22,6 +23,8 @@ function toView(field: FieldDocument & { _id: Types.ObjectId }) {
     soil: field.soil,
     plantingDate: toText(field.plantingDate),
     areaHa: field.areaHa,
+    isDemo: field.isDemo,
+    demoToday: field.demoToday ? toText(field.demoToday) : null,
     geometry: {
       type: field.geometry.type,
       coordinates: field.geometry.coordinates,
@@ -67,12 +70,13 @@ export async function updateField(
   if (!old) return false;
 
   // The saved weather no longer fits, so the field page downloads it again.
+  // Demo fields never download anything, so they keep theirs.
   const outlineChanged =
     JSON.stringify(old.geometry.coordinates) !==
     JSON.stringify(input.geometry.coordinates);
   const plantingChanged =
     old.plantingDate.getTime() !== input.plantingDate.getTime();
-  if (outlineChanged || plantingChanged) {
+  if (!old.isDemo && (outlineChanged || plantingChanged)) {
     await WeatherDaily.deleteMany({ fieldId: id });
   }
   return true;
@@ -85,6 +89,7 @@ export async function deleteField(userId: string, id: string) {
   if (!(await Field.exists({ _id: id, userId }))) return false;
   // The field goes last: if a step fails, the user can delete it again.
   await WeatherDaily.deleteMany({ fieldId: id });
+  await SatelliteReading.deleteMany({ fieldId: id });
   await Irrigation.deleteMany({ fieldId: id });
   const result = await Field.deleteOne({ _id: id, userId });
   return result.deletedCount === 1;

@@ -7,6 +7,12 @@ export function todayInRomania() {
   return new Date().toLocaleDateString("sv-SE", { timeZone: TIME_ZONE });
 }
 
+// "Today" for a field. Demo fields have a fixed one, so their advice never
+// changes. Use this instead of todayInRomania() for anything about a field.
+export function getToday(field: { demoToday: string | null }) {
+  return field.demoToday ?? todayInRomania();
+}
+
 export const toDate = (date: string) => new Date(`${date}T00:00:00Z`);
 export const toText = (date: Date) => date.toISOString().slice(0, 10);
 

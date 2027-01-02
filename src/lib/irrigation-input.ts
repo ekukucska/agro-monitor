@@ -1,4 +1,5 @@
 import { parseDate, toText } from "@/lib/dates";
+import { formatDate, formatMm } from "@/lib/format";
 
 export const MAX_IRRIGATION_MM = 200;
 
@@ -26,10 +27,10 @@ export function validateIrrigationInput(
   if (!date) {
     errors.date = "Enter a valid date.";
   } else if (toText(date) < plantingDate || toText(date) > today) {
-    errors.date = `The date must be between planting (${plantingDate}) and today (${today}).`;
+    errors.date = `The date must be between planting (${formatDate(plantingDate)}) and today (${formatDate(today)}).`;
   }
   if (!(mm > 0 && mm <= MAX_IRRIGATION_MM)) {
-    errors.mm = `Enter an amount above 0 and at most ${MAX_IRRIGATION_MM} mm.`;
+    errors.mm = `Enter an amount above 0 and at most ${formatMm(MAX_IRRIGATION_MM)}.`;
   }
 
   if (!date || Object.keys(errors).length > 0) return { errors };

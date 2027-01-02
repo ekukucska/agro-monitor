@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition, type FormEvent } from "react";
+import { formatDate, formatMm } from "@/lib/format";
 import {
   MAX_IRRIGATION_MM,
   type IrrigationErrors,
@@ -25,6 +26,7 @@ export default function IrrigationLog({
   deleteAction,
 }: Props) {
   const [errors, setErrors] = useState<IrrigationErrors>({});
+  const [date, setDate] = useState(today);
   const [pending, startTransition] = useTransition();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -34,7 +36,10 @@ export default function IrrigationLog({
     startTransition(async () => {
       const result = await addAction(new FormData(form));
       setErrors(result);
-      if (Object.keys(result).length === 0) form.reset();
+      if (Object.keys(result).length === 0) {
+        form.reset();
+        setDate(today);
+      }
     });
   }
 
@@ -50,15 +55,20 @@ export default function IrrigationLog({
         >
           <label>
             Date
-            <input
-              name="date"
-              type="date"
-              min={plantingDate}
-              max={today}
-              defaultValue={today}
-              required
-              className={inputClass}
-            />
+            <span className="flex items-center gap-3">
+              <input
+                name="date"
+                type="date"
+                min={plantingDate}
+                max={today}
+                defaultValue={today}
+                onChange={(event) => setDate(event.target.value)}
+                required
+                className={inputClass}
+              />
+              {/* Browsers show the input in their own date format. */}
+              {date && <span className="mt-1">{formatDate(date)}</span>}
+            </span>
             <ErrorText message={errors.date} />
           </label>
           <label>
@@ -94,13 +104,13 @@ export default function IrrigationLog({
               className="flex items-center justify-between gap-4 px-4 py-2"
             >
               <span>
-                {entry.date}: {entry.mm} mm
+                {formatDate(entry.date)}: {formatMm(entry.mm)}
                 {entry.date < plantingDate && " (before planting, not counted)"}
               </span>
               <button
                 type="button"
                 disabled={pending}
-                aria-label={`Delete ${entry.mm} mm on ${entry.date}`}
+                aria-label={`Delete ${formatMm(entry.mm)} on ${formatDate(entry.date)}`}
                 onClick={() => startTransition(() => deleteAction(entry.id))}
                 className="cursor-pointer text-red-700 underline disabled:opacity-60"
               >
