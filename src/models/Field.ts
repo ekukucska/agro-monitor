@@ -2,7 +2,11 @@ import mongoose, { Schema, type Model } from "mongoose";
 import type { FieldInput } from "@/lib/field-input";
 import { crops, soils } from "@/lib/crops";
 
-export type FieldDocument = FieldInput & { userId: string; isDemo: boolean };
+export type FieldDocument = FieldInput & {
+  userId: string;
+  isDemo: boolean;
+  demoToday: Date | null; // the fixed "today" of a demo field
+};
 
 const fieldSchema = new Schema<FieldDocument>({
   userId: { type: String, required: true, index: true },
@@ -16,6 +20,7 @@ const fieldSchema = new Schema<FieldDocument>({
   soil: { type: String, enum: Object.keys(soils), required: true },
   plantingDate: { type: Date, required: true },
   isDemo: { type: Boolean, default: false },
+  demoToday: { type: Date, default: null },
 });
 
 // Reuse the model when the development server reloads this file.

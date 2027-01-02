@@ -1,6 +1,6 @@
 // Loads the weather of a field and refreshes it when it is old.
 import { dbConnect } from "@/lib/mongodb";
-import { toDate, toText, todayInRomania } from "@/lib/dates";
+import { getToday, toDate, toText } from "@/lib/dates";
 import { getField, type FieldView } from "@/lib/fields";
 import { getSeasonEnd, type WeatherDay } from "@/lib/irrigation";
 import { fetchWeather, getNeededDates } from "@/lib/open-meteo";
@@ -13,13 +13,14 @@ export async function getWeather(userId: string, fieldId: string) {
   const field = await getField(userId, fieldId);
   if (!field) return null;
 
-  const today = todayInRomania();
+  const today = getToday(field);
   const seasonEnd = getSeasonEnd(field.crop, field.plantingDate);
   const dates = getNeededDates(field.plantingDate, seasonEnd, today);
 
   let saved = await loadDays(field.id, dates);
   let refreshFailed = false;
-  if (needsRefresh(saved, dates)) {
+  // Demo fields only use the weather saved by the seed command.
+  if (!field.isDemo && needsRefresh(saved, dates)) {
     const days = await fetchWeather(field.geometry, dates, today).catch(
       (error: unknown) => {
         console.error("Weather refresh failed:", error);

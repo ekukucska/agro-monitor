@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { crops } from "@/lib/crops";
 import { listFields } from "@/lib/fields";
+import { formatDate } from "@/lib/format";
 import { requireSession } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -43,8 +44,8 @@ export default async function FieldsPage() {
                   {field.name}
                 </Link>
                 <p className="text-sm text-gray-600">
-                  {crops[field.crop]}, {field.areaHa} ha, planted{" "}
-                  {field.plantingDate}
+                  {crops[field.crop]}, {field.areaHa} hectares, planted{" "}
+                  {formatDate(field.plantingDate)}
                 </p>
               </div>
               <Link

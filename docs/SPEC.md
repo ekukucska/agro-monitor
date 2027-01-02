@@ -43,7 +43,7 @@ Mongoose models:
 
 | Collection          | Fields                                                                                         |
 | ------------------- | ---------------------------------------------------------------------------------------------- |
-| `fields`            | userId, name, geometry (GeoJSON Polygon, [lng, lat]), areaHa, crop, soil, plantingDate, isDemo |
+| `fields`            | userId, name, geometry (GeoJSON Polygon, [lng, lat]), areaHa, crop, soil, plantingDate, isDemo, demoToday |
 | `satelliteReadings` | fieldId, date, ndviMean, clearPercent, source (`copernicus` or `demo`)                         |
 | `weatherDaily`      | fieldId, date, rainMm, et0Mm, rainProbability, isForecast, fetchedAt                           |
 | `irrigations`       | fieldId, date, mm                                                                              |
@@ -164,7 +164,7 @@ Do one phase at a time. At the end of each: run it, check that it works, commit,
 3. Weather, irrigation module with tests, advice, irrigation log
 4. Demo data and seed command, NDVI chart and warning
 5. Copernicus: real NDVI values and image
-6. Public pages, SEO, admin page
+6. Public pages, SEO, admin page. The "How it works" page reuses the explanations of terms in `src/lib/terms.ts`
 7. Final check with the production build, README with setup steps
 
 Prefer simple, readable code over clever code, and avoid extra libraries.

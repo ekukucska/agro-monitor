@@ -19,11 +19,8 @@ A web app for monitoring crop health and planning irrigation. The user draws a f
 - `npm run build`: production build (also checks types)
 - `npm start`: run the production build (run `npm run build` first)
 - `npm run lint`: lint the code
-- `npm test`: run the tests (irrigation, weather dates, input checks)
-
-Not available yet:
-
-- `npm run seed`: create the demo users and fields (Phase 4)
+- `npm test`: run the tests (irrigation, NDVI warning, demo data, weather dates, input checks)
+- `npm run seed`: create the demo users, and create or restore the 3 demo fields
 
 ## Working rules
 

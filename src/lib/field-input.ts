@@ -54,13 +54,13 @@ export function validateFieldInput(
       "The planting date can be at most one year in the future.";
   }
 
-  const areaHa = polygon ? area(polygon) / 10_000 : 0; // m² to ha
+  const areaHa = polygon ? areaInHa(polygon) : 0;
   if (!polygon) {
     errors.coordinates = error;
   } else if (crossesItself(polygon)) {
     errors.coordinates = "The outline of the field must not cross itself.";
   } else if (areaHa < MIN_HA || areaHa > MAX_HA) {
-    errors.coordinates = `The field has ${areaHa.toFixed(2)} ha. It must have between ${MIN_HA} and ${MAX_HA} ha.`;
+    errors.coordinates = `The field has ${areaHa.toFixed(2)} hectares. It must have between ${MIN_HA} and ${MAX_HA} hectares.`;
   }
 
   if (!polygon || !plantingDate || Object.keys(errors).length > 0) {
@@ -77,6 +77,8 @@ export function validateFieldInput(
     },
   };
 }
+
+export const areaInHa = (polygon: Polygon) => area(polygon) / 10_000; // m² to ha
 
 function oneYearFromNow() {
   const date = new Date();

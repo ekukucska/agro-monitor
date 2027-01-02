@@ -61,6 +61,12 @@ export function getKc(crop: Crop, day: number) {
   return kc.mid + ((day - lateStart) / stages.late) * (kc.end - kc.mid);
 }
 
+// The first day of the late stage, when the crop ripens.
+export function getLateStageStart(crop: Crop, plantingDate: string) {
+  const { ini, dev, mid } = cropValues[crop].stages;
+  return addDays(plantingDate, ini + dev + mid);
+}
+
 // The last day of the season.
 export function getSeasonEnd(crop: Crop, plantingDate: string) {
   const { ini, dev, mid, late } = cropValues[crop].stages;
