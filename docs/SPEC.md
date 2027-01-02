@@ -61,20 +61,21 @@ Put this in one pure module, `src/lib/irrigation.ts`, with no database or networ
 ```
 ETc            = Kc * ET0
 effective rain = 0.8 * rain
-deficit        = max(0, previous deficit + ETc - effective rain - irrigation)
+deficit        = previous deficit + ETc - effective rain - irrigation,
+                 kept between 0 and TAW
 TAW            = soil water (mm/m) * root depth (m)
 RAW            = p * TAW          <- the limit
 ```
 
-Start with deficit = 0 on the planting date and go day by day until today.
+Start with deficit = 0 on the planting date (day 1) and go day by day until the end of today. If a day has no weather data, give no advice and list the missing dates.
 Kc by stage: constant in the initial stage, linear rise during development, constant in mid-season, linear fall in the late stage.
 
-Starting values. These are approximations based on FAO-56 and **must be checked against its tables before being cited in the documentation**:
+Values checked against FAO-56 tables 11, 12, 19 and 22. The winter wheat stage lengths are a local estimate: no row in table 11 matches them.
 
 | Crop         | Kc ini / mid / end | Stage lengths (days) | Root depth (m) | p    |
 | ------------ | ------------------ | -------------------- | -------------- | ---- |
 | Maize        | 0.30 / 1.20 / 0.60 | 30 / 40 / 50 / 30    | 1.0            | 0.55 |
-| Winter wheat | 0.40 / 1.15 / 0.30 | 150 / 60 / 40 / 20   | 1.2            | 0.55 |
+| Winter wheat | 0.40 / 1.15 / 0.30 | 150 / 60 / 40 / 20   | 1.5            | 0.55 |
 | Sunflower    | 0.35 / 1.10 / 0.35 | 25 / 35 / 45 / 25    | 1.0            | 0.45 |
 
 Soil water: sandy 80, loam 150, clay 180 mm/m.
@@ -93,7 +94,15 @@ Project the deficit over the next **5 days** in two ways: without rain, and with
    - stays at or below RAW only thanks to likely rain: **wait for rain**
    - otherwise: **irrigate by day N**, where N is the first day above RAW in the projection with likely rain, amount = projected deficit that day
 
-Always show the numbers behind the advice. Also show the volume: 1 mm on 1 ha = 10 m³.
+Always show the numbers behind the advice. Also show the volume: 1 mm on 1 ha = 10 m³. The page says that the advice is an estimate that supports the farmer's decision.
+
+### Model limitations
+
+- The soil is assumed to be full of water at planting.
+- Root depth is constant, so the limit is too high for young plants and advice may come late early in the season.
+- Snow counts as water on the day it falls.
+- The winter wheat stage lengths are a local estimate.
+- Today's rain is partly a forecast.
 
 ### Role of the satellite
 
@@ -110,7 +119,7 @@ Write a few small tests for this module, including these two.
 
 ## 5. External data
 
-**Open-Meteo:** daily rain sum, FAO ET0 and maximum rain probability at the field's centre. Use the historical API for older dates and the forecast API for recent and future days. Show the required attribution.
+**Open-Meteo:** daily precipitation sum (the rain sum leaves out showers), FAO ET0 and maximum rain probability at the field's centre. Use the historical API for older dates and the forecast API for recent and future days. Show the required attribution.
 
 **Copernicus:** OAuth client credentials, collection Sentinel-2 L2A. Statistical API for mean NDVI, Process API for the coloured PNG. NDVI = (B08 - B04) / (B08 + B04). Mask clouds and shadows with the SCL band and ignore dates with less than 60% clear pixels.
 

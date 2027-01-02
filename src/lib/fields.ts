@@ -2,12 +2,15 @@
 // user's id and filters by it, so nobody can reach another user's field.
 import type { Types } from "mongoose";
 import { dbConnect } from "@/lib/mongodb";
+import { toText } from "@/lib/dates";
 import type { FieldInput } from "@/lib/field-input";
 import Field, { type FieldDocument } from "@/models/Field";
+import Irrigation from "@/models/Irrigation";
+import WeatherDaily from "@/models/WeatherDaily";
 
 // Ids come from the browser, so make sure they are plain id strings and not,
 // for example, a MongoDB query object.
-const isId = (id: unknown) =>
+export const isId = (id: unknown) =>
   typeof id === "string" && /^[0-9a-f]{24}$/i.test(id);
 
 // Plain values that are safe to pass to browser components.
@@ -17,7 +20,7 @@ function toView(field: FieldDocument & { _id: Types.ObjectId }) {
     name: field.name,
     crop: field.crop,
     soil: field.soil,
-    plantingDate: field.plantingDate.toISOString().slice(0, 10),
+    plantingDate: toText(field.plantingDate),
     areaHa: field.areaHa,
     geometry: {
       type: field.geometry.type,
@@ -55,18 +58,34 @@ export async function updateField(
 ) {
   if (!isId(id)) return false;
   await dbConnect();
-  const result = await Field.updateOne(
+  // Returns the field as it was before the update.
+  const old = await Field.findOneAndUpdate(
     { _id: id, userId },
     { $set: input },
     { runValidators: true },
-  );
-  return result.matchedCount === 1;
+  ).lean();
+  if (!old) return false;
+
+  // The saved weather no longer fits, so the field page downloads it again.
+  const outlineChanged =
+    JSON.stringify(old.geometry.coordinates) !==
+    JSON.stringify(input.geometry.coordinates);
+  const plantingChanged =
+    old.plantingDate.getTime() !== input.plantingDate.getTime();
+  if (outlineChanged || plantingChanged) {
+    await WeatherDaily.deleteMany({ fieldId: id });
+  }
+  return true;
 }
 
 // Returns false if this user has no such field.
 export async function deleteField(userId: string, id: string) {
   if (!isId(id)) return false;
   await dbConnect();
+  if (!(await Field.exists({ _id: id, userId }))) return false;
+  // The field goes last: if a step fails, the user can delete it again.
+  await WeatherDaily.deleteMany({ fieldId: id });
+  await Irrigation.deleteMany({ fieldId: id });
   const result = await Field.deleteOne({ _id: id, userId });
   return result.deletedCount === 1;
 }

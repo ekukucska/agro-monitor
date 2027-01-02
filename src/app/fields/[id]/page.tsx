@@ -1,11 +1,20 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import DeleteFieldButton from "@/components/DeleteFieldButton";
 import FieldMap from "@/components/FieldMap";
-import { deleteFieldAction } from "@/app/fields/actions";
+import IrrigationLog from "@/components/IrrigationLog";
+import WaterAdvice from "@/components/WaterAdvice";
+import {
+  addIrrigationAction,
+  deleteFieldAction,
+  deleteIrrigationAction,
+} from "@/app/fields/actions";
 import { crops, soils } from "@/lib/crops";
+import { todayInRomania } from "@/lib/dates";
 import { getField } from "@/lib/fields";
+import { listIrrigations } from "@/lib/irrigations";
 import { requireSession } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -22,6 +31,7 @@ export default async function FieldPage({
   const { id } = await params;
   const field = await getField(session.user.id, id);
   if (!field) notFound();
+  const irrigations = await listIrrigations(session.user.id, field.id);
 
   const details = [
     ["Area", `${field.areaHa} ha`],
@@ -58,6 +68,21 @@ export default async function FieldPage({
         ))}
       </dl>
       <FieldMap polygon={field.geometry} />
+      {/* The rest of the page does not wait for the weather download. */}
+      <Suspense fallback={<p className="mt-8">Loading weather…</p>}>
+        <WaterAdvice
+          userId={session.user.id}
+          field={field}
+          irrigations={irrigations}
+        />
+      </Suspense>
+      <IrrigationLog
+        entries={irrigations}
+        plantingDate={field.plantingDate}
+        today={todayInRomania()}
+        addAction={addIrrigationAction.bind(null, field.id)}
+        deleteAction={deleteIrrigationAction.bind(null, field.id)}
+      />
     </>
   );
 }
